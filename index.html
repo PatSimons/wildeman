@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wildeman Lab - Brand Character Tool</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e8ecf1 100%);
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .main-question {
+            font-size: 36px;
+            font-weight: 700;
+            color: #1a1a1a;
+            line-height: 1.3;
+            margin-bottom: 10px;
+        }
+
+        .sliders-container {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 30px;
+        }
+
+        .slider-card {
+            background: white;
+            border-radius: 0.25rem;
+            padding: 20px 30px;
+            box-shadow: none;
+            border: 1px solid #e8ecf1;
+        }
+
+        .slider-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 12px;
+            position: relative;
+        }
+
+        .slider-value-indicator {
+            position: absolute;
+            left: 50%;
+            top: 0;
+            transform: translateX(-50%);
+            font-size: 12px;
+            font-weight: 600;
+            color: #ef4444;
+            white-space: nowrap;
+        }
+
+        .slider-value-indicator.selected {
+            color: #10b981;
+        }
+
+        .slider-value-indicator.selected-moderate {
+            color: #84cc16;
+        }
+
+        .slider-value-indicator.selected-slight {
+            color: #fbbf24;
+        }
+
+        .slider-left {
+            flex: 1;
+            transition: opacity 0.3s ease;
+        }
+
+        .slider-right {
+            flex: 1;
+            text-align: right;
+            transition: opacity 0.3s ease;
+        }
+
+        .slider-left:hover,
+        .slider-right:hover {
+            opacity: 0.7;
+        }
+
+        .slider-label {
+            font-size: 16px;
+            font-weight: 600;
+            color: #1a1a1a;
+            margin-bottom: 3px;
+            transition: color 0.3s ease;
+        }
+
+        .slider-description {
+            font-size: 13px;
+            color: #8b95a5;
+            transition: color 0.3s ease;
+        }
+
+        /* Opacity levels for 7-step scale */
+        .slider-left.opacity-0 { opacity: 1; }
+        .slider-left.opacity-1 { opacity: 0.85; }
+        .slider-left.opacity-2 { opacity: 0.6; }
+        .slider-left.opacity-3 { opacity: 0.35; }
+
+        .slider-right.opacity-0 { opacity: 1; }
+        .slider-right.opacity-1 { opacity: 0.85; }
+        .slider-right.opacity-2 { opacity: 0.6; }
+        .slider-right.opacity-3 { opacity: 0.35; }
+
+        .slider-track {
+            position: relative;
+            height: 4px;
+            background: #e8ecf1;
+            border-radius: 10px;
+            margin: 18px 0 0 0;
+        }
+
+        .slider-input {
+            position: absolute;
+            width: 100%;
+            height: 4px;
+            background: transparent;
+            -webkit-appearance: none;
+            appearance: none;
+            outline: none;
+            cursor: pointer;
+            top: 0;
+        }
+
+        .slider-input::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 16px;
+            height: 16px;
+            background: #ef4444;
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: none;
+            transition: background 0.3s ease;
+        }
+
+        .slider-input::-webkit-slider-thumb:hover {
+            transform: none;
+        }
+
+        .slider-input.selected-slight::-webkit-slider-thumb {
+            background: #fbbf24;
+        }
+
+        .slider-input.selected-moderate::-webkit-slider-thumb {
+            background: #84cc16;
+        }
+
+        .slider-input.selected-strong::-webkit-slider-thumb {
+            background: #10b981;
+        }
+
+        .slider-input::-moz-range-thumb {
+            width: 16px;
+            height: 16px;
+            background: #ef4444;
+            border-radius: 50%;
+            cursor: pointer;
+            border: none;
+            box-shadow: none;
+            transition: background 0.3s ease;
+        }
+
+        .slider-input::-moz-range-thumb:hover {
+            transform: none;
+        }
+
+        .slider-input.selected-slight::-moz-range-thumb {
+            background: #fbbf24;
+        }
+
+        .slider-input.selected-moderate::-moz-range-thumb {
+            background: #84cc16;
+        }
+
+        .slider-input.selected-strong::-moz-range-thumb {
+            background: #10b981;
+        }
+
+        .footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 20px;
+            padding-top: 15px;
+            border-top: 2px solid #e8ecf1;
+        }
+
+        .progress {
+            color: #ffa500;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .submit-section {
+            text-align: center;
+            margin-top: 30px;
+        }
+
+        .copy-button {
+            background: #0066ff;
+            color: white;
+            border: none;
+            padding: 16px 48px;
+            font-size: 16px;
+            font-weight: 600;
+            border-radius: 0.25rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: none;
+        }
+
+        .copy-button:hover {
+            background: #0052cc;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .copy-button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .copy-button:disabled:hover {
+            background: #0066ff;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .copy-button.copied {
+            background: #4ade80;
+        }
+
+        @media (max-width: 768px) {
+            .main-question {
+                font-size: 28px;
+            }
+
+            .slider-card {
+                padding: 18px 20px;
+            }
+
+            .slider-label {
+                font-size: 15px;
+            }
+
+            .slider-description {
+                font-size: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1 class="main-question">Wildeman Lab</h1>
+        </div>
+
+        <div id="slider-sections">
+            <div class="sliders-container">
+                <!-- Slider 1 -->
+                <div class="slider-card">
+                    <div class="slider-header">
+                        <div class="slider-value-indicator" id="value1">Not selected</div>
+                        <div class="slider-left" onclick="setSliderValue(1, -3)" style="cursor: pointer;">
+                            <div class="slider-label">Niche</div>
+                            <div class="slider-description">Specialized for few</div>
+                        </div>
+                        <div class="slider-right" onclick="setSliderValue(1, 3)" style="cursor: pointer;">
+                            <div class="slider-label">Mass Market</div>
+                            <div class="slider-description">Accessible to everyone</div>
+                        </div>
+                    </div>
+                    <div class="slider-track">
+                        <input type="range" min="-3" max="3" value="0" step="1" class="slider-input" id="slider1" oninput="updateSlider(1)">
+                    </div>
+                </div>
+
+                <!-- Slider 2 -->
+                <div class="slider-card">
+                    <div class="slider-header">
+                        <div class="slider-value-indicator" id="value2">Not selected</div>
+                        <div class="slider-left" onclick="setSliderValue(2, -3)" style="cursor: pointer;">
+                            <div class="slider-label">Playful</div>
+                            <div class="slider-description">Lighthearted and fun</div>
+                        </div>
+                        <div class="slider-right" onclick="setSliderValue(2, 3)" style="cursor: pointer;">
+                            <div class="slider-label">Serious</div>
+                            <div class="slider-description">Professional and authoritative</div>
+                        </div>
+                    </div>
+                    <div class="slider-track">
+                        <input type="range" min="-3" max="3" value="0" step="1" class="slider-input" id="slider2" oninput="updateSlider(2)">
+                    </div>
+                </div>
+
+                <!-- Slider 3 -->
+                <div class="slider-card">
+                    <div class="slider-header">
+                        <div class="slider-value-indicator" id="value3">Not selected</div>
+                        <div class="slider-left" onclick="setSliderValue(3, -3)" style="cursor: pointer;">
+                            <div class="slider-label">Mature</div>
+                            <div class="slider-description">Established and grown-up</div>
+                        </div>
+                        <div class="slider-right" onclick="setSliderValue(3, 3)" style="cursor: pointer;">
+                            <div class="slider-label">Youthful</div>
+                            <div class="slider-description">Fresh and energetic</div>
+                        </div>
+                    </div>
+                    <div class="slider-track">
+                        <input type="range" min="-3" max="3" value="0" step="1" class="slider-input" id="slider3" oninput="updateSlider(3)">
+                    </div>
+                </div>
+
+                <!-- Slider 4 -->
+                <div class="slider-card">
+                    <div class="slider-header">
+                        <div class="slider-value-indicator" id="value4">Not selected</div>
+                        <div class="slider-left" onclick="setSliderValue(4, -3)" style="cursor: pointer;">
+                            <div class="slider-label">Authority</div>
+                            <div class="slider-description">Expert leader</div>
+                        </div>
+                        <div class="slider-right" onclick="setSliderValue(4, 3)" style="cursor: pointer;">
+                            <div class="slider-label">Friend</div>
+                            <div class="slider-description">Approachable companion</div>
+                        </div>
+                    </div>
+                    <div class="slider-track">
+                        <input type="range" min="-3" max="3" value="0" step="1" class="slider-input" id="slider4" oninput="updateSlider(4)">
+                    </div>
+                </div>
+
+                <!-- Slider 5 -->
+                <div class="slider-card">
+                    <div class="slider-header">
+                        <div class="slider-value-indicator" id="value5">Not selected</div>
+                        <div class="slider-left" onclick="setSliderValue(5, -3)" style="cursor: pointer;">
+                            <div class="slider-label">Luxury</div>
+                            <div class="slider-description">Premium and exclusive</div>
+                        </div>
+                        <div class="slider-right" onclick="setSliderValue(5, 3)" style="cursor: pointer;">
+                            <div class="slider-label">Accessible</div>
+                            <div class="slider-description">Affordable and open</div>
+                        </div>
+                    </div>
+                    <div class="slider-track">
+                        <input type="range" min="-3" max="3" value="0" step="1" class="slider-input" id="slider5" oninput="updateSlider(5)">
+                    </div>
+                </div>
+
+                <!-- Slider 6 -->
+                <div class="slider-card">
+                    <div class="slider-header">
+                        <div class="slider-value-indicator" id="value6">Not selected</div>
+                        <div class="slider-left" onclick="setSliderValue(6, -3)" style="cursor: pointer;">
+                            <div class="slider-label">Polished</div>
+                            <div class="slider-description">Refined and perfect</div>
+                        </div>
+                        <div class="slider-right" onclick="setSliderValue(6, 3)" style="cursor: pointer;">
+                            <div class="slider-label">Raw</div>
+                            <div class="slider-description">Unfiltered and authentic</div>
+                        </div>
+                    </div>
+                    <div class="slider-track">
+                        <input type="range" min="-3" max="3" value="0" step="1" class="slider-input" id="slider6" oninput="updateSlider(6)">
+                    </div>
+                </div>
+
+                <!-- Slider 7 -->
+                <div class="slider-card">
+                    <div class="slider-header">
+                        <div class="slider-value-indicator" id="value7">Not selected</div>
+                        <div class="slider-left" onclick="setSliderValue(7, -3)" style="cursor: pointer;">
+                            <div class="slider-label">Experimental</div>
+                            <div class="slider-description">Testing and trying new things</div>
+                        </div>
+                        <div class="slider-right" onclick="setSliderValue(7, 3)" style="cursor: pointer;">
+                            <div class="slider-label">Proven</div>
+                            <div class="slider-description">Sticking to what works</div>
+                        </div>
+                    </div>
+                    <div class="slider-track">
+                        <input type="range" min="-3" max="3" value="0" step="1" class="slider-input" id="slider7" oninput="updateSlider(7)">
+                    </div>
+                </div>
+
+                <!-- Slider 8 -->
+                <div class="slider-card">
+                    <div class="slider-header">
+                        <div class="slider-value-indicator" id="value8">Not selected</div>
+                        <div class="slider-left" onclick="setSliderValue(8, -3)" style="cursor: pointer;">
+                            <div class="slider-label">Urban</div>
+                            <div class="slider-description">City-inspired and contemporary</div>
+                        </div>
+                        <div class="slider-right" onclick="setSliderValue(8, 3)" style="cursor: pointer;">
+                            <div class="slider-label">Natural</div>
+                            <div class="slider-description">Organic and earth-connected</div>
+                        </div>
+                    </div>
+                    <div class="slider-track">
+                        <input type="range" min="-3" max="3" value="0" step="1" class="slider-input" id="slider8" oninput="updateSlider(8)">
+                    </div>
+                </div>
+
+                <!-- Slider 9 -->
+                <div class="slider-card">
+                    <div class="slider-header">
+                        <div class="slider-value-indicator" id="value9">Not selected</div>
+                        <div class="slider-left" onclick="setSliderValue(9, -3)" style="cursor: pointer;">
+                            <div class="slider-label">Smooth</div>
+                            <div class="slider-description">Sleek and seamless</div>
+                        </div>
+                        <div class="slider-right" onclick="setSliderValue(9, 3)" style="cursor: pointer;">
+                            <div class="slider-label">Textured</div>
+                            <div class="slider-description">Tactile and layered</div>
+                        </div>
+                    </div>
+                    <div class="slider-track">
+                        <input type="range" min="-3" max="3" value="0" step="1" class="slider-input" id="slider9" oninput="updateSlider(9)">
+                    </div>
+                </div>
+
+                <!-- Slider 10 -->
+                <div class="slider-card">
+                    <div class="slider-header">
+                        <div class="slider-value-indicator" id="value10">Not selected</div>
+                        <div class="slider-left" onclick="setSliderValue(10, -3)" style="cursor: pointer;">
+                            <div class="slider-label">Fast</div>
+                            <div class="slider-description">Quick-paced and energetic</div>
+                        </div>
+                        <div class="slider-right" onclick="setSliderValue(10, 3)" style="cursor: pointer;">
+                            <div class="slider-label">Slow</div>
+                            <div class="slider-description">Deliberate and thoughtful</div>
+                        </div>
+                    </div>
+                    <div class="slider-track">
+                        <input type="range" min="-3" max="3" value="0" step="1" class="slider-input" id="slider10" oninput="updateSlider(10)">
+                    </div>
+                </div>
+
+                <!-- Slider 11 -->
+                <div class="slider-card">
+                    <div class="slider-header">
+                        <div class="slider-value-indicator" id="value11">Not selected</div>
+                        <div class="slider-left" onclick="setSliderValue(11, -3)" style="cursor: pointer;">
+                            <div class="slider-label">Global</div>
+                            <div class="slider-description">Worldwide appeal</div>
+                        </div>
+                        <div class="slider-right" onclick="setSliderValue(11, 3)" style="cursor: pointer;">
+                            <div class="slider-label">Local</div>
+                            <div class="slider-description">Community-rooted</div>
+                        </div>
+                    </div>
+                    <div class="slider-track">
+                        <input type="range" min="-3" max="3" value="0" step="1" class="slider-input" id="slider11" oninput="updateSlider(11)">
+                    </div>
+                </div>
+
+                <!-- Slider 12 -->
+                <div class="slider-card">
+                    <div class="slider-header">
+                        <div class="slider-value-indicator" id="value12">Not selected</div>
+                        <div class="slider-left" onclick="setSliderValue(12, -3)" style="cursor: pointer;">
+                            <div class="slider-label">High-tech</div>
+                            <div class="slider-description">Technology-forward</div>
+                        </div>
+                        <div class="slider-right" onclick="setSliderValue(12, 3)" style="cursor: pointer;">
+                            <div class="slider-label">Human-touch</div>
+                            <div class="slider-description">People-centered</div>
+                        </div>
+                    </div>
+                    <div class="slider-track">
+                        <input type="range" min="-3" max="3" value="0" step="1" class="slider-input" id="slider12" oninput="updateSlider(12)">
+                    </div>
+                </div>
+
+                <!-- Slider 13 -->
+                <div class="slider-card">
+                    <div class="slider-header">
+                        <div class="slider-value-indicator" id="value13">Not selected</div>
+                        <div class="slider-left" onclick="setSliderValue(13, -3)" style="cursor: pointer;">
+                            <div class="slider-label">Transparent</div>
+                            <div class="slider-description">Open and clear</div>
+                        </div>
+                        <div class="slider-right" onclick="setSliderValue(13, 3)" style="cursor: pointer;">
+                            <div class="slider-label">Mysterious</div>
+                            <div class="slider-description">Intriguing and enigmatic</div>
+                        </div>
+                    </div>
+                    <div class="slider-track">
+                        <input type="range" min="-3" max="3" value="0" step="1" class="slider-input" id="slider13" oninput="updateSlider(13)">
+                    </div>
+                </div>
+
+                <!-- Slider 14 -->
+                <div class="slider-card">
+                    <div class="slider-header">
+                        <div class="slider-value-indicator" id="value14">Not selected</div>
+                        <div class="slider-left" onclick="setSliderValue(14, -3)" style="cursor: pointer;">
+                            <div class="slider-label">Structured</div>
+                            <div class="slider-description">Organized and systematic</div>
+                        </div>
+                        <div class="slider-right" onclick="setSliderValue(14, 3)" style="cursor: pointer;">
+                            <div class="slider-label">Fluid</div>
+                            <div class="slider-description">Flexible and adaptive</div>
+                        </div>
+                    </div>
+                    <div class="slider-track">
+                        <input type="range" min="-3" max="3" value="0" step="1" class="slider-input" id="slider14" oninput="updateSlider(14)">
+                    </div>
+                </div>
+
+                <!-- Slider 15 -->
+                <div class="slider-card">
+                    <div class="slider-header">
+                        <div class="slider-value-indicator" id="value15">Not selected</div>
+                        <div class="slider-left" onclick="setSliderValue(15, -3)" style="cursor: pointer;">
+                            <div class="slider-label">Minimal</div>
+                            <div class="slider-description">Less is more</div>
+                        </div>
+                        <div class="slider-right" onclick="setSliderValue(15, 3)" style="cursor: pointer;">
+                            <div class="slider-label">Maximal</div>
+                            <div class="slider-description">More is more</div>
+                        </div>
+                    </div>
+                    <div class="slider-track">
+                        <input type="range" min="-3" max="3" value="0" step="1" class="slider-input" id="slider15" oninput="updateSlider(15)">
+                    </div>
+                </div>
+
+                <!-- Slider 16 -->
+                <div class="slider-card">
+                    <div class="slider-header">
+                        <div class="slider-value-indicator" id="value16">Not selected</div>
+                        <div class="slider-left" onclick="setSliderValue(16, -3)" style="cursor: pointer;">
+                            <div class="slider-label">Refined</div>
+                            <div class="slider-description">Sophisticated and cultivated</div>
+                        </div>
+                        <div class="slider-right" onclick="setSliderValue(16, 3)" style="cursor: pointer;">
+                            <div class="slider-label">Rugged</div>
+                            <div class="slider-description">Tough and durable</div>
+                        </div>
+                    </div>
+                    <div class="slider-track">
+                        <input type="range" min="-3" max="3" value="0" step="1" class="slider-input" id="slider16" oninput="updateSlider(16)">
+                    </div>
+                </div>
+
+                <!-- Slider 17 -->
+                <div class="slider-card">
+                    <div class="slider-header">
+                        <div class="slider-value-indicator" id="value17">Not selected</div>
+                        <div class="slider-left" onclick="setSliderValue(17, -3)" style="cursor: pointer;">
+                            <div class="slider-label">Aspirational</div>
+                            <div class="slider-description">Dream big</div>
+                        </div>
+                        <div class="slider-right" onclick="setSliderValue(17, 3)" style="cursor: pointer;">
+                            <div class="slider-label">Relatable</div>
+                            <div class="slider-description">Down-to-earth</div>
+                        </div>
+                    </div>
+                    <div class="slider-track">
+                        <input type="range" min="-3" max="3" value="0" step="1" class="slider-input" id="slider17" oninput="updateSlider(17)">
+                    </div>
+                </div>
+
+                <!-- Slider 18 -->
+                <div class="slider-card">
+                    <div class="slider-header">
+                        <div class="slider-value-indicator" id="value18">Not selected</div>
+                        <div class="slider-left" onclick="setSliderValue(18, -3)" style="cursor: pointer;">
+                            <div class="slider-label">Exclusive</div>
+                            <div class="slider-description">For the select few</div>
+                        </div>
+                        <div class="slider-right" onclick="setSliderValue(18, 3)" style="cursor: pointer;">
+                            <div class="slider-label">Inclusive</div>
+                            <div class="slider-description">For everyone</div>
+                        </div>
+                    </div>
+                    <div class="slider-track">
+                        <input type="range" min="-3" max="3" value="0" step="1" class="slider-input" id="slider18" oninput="updateSlider(18)">
+                    </div>
+                </div>
+
+                <!-- Slider 19 -->
+                <div class="slider-card">
+                    <div class="slider-header">
+                        <div class="slider-value-indicator" id="value19">Not selected</div>
+                        <div class="slider-left" onclick="setSliderValue(19, -3)" style="cursor: pointer;">
+                            <div class="slider-label">Futuristic</div>
+                            <div class="slider-description">Forward-looking</div>
+                        </div>
+                        <div class="slider-right" onclick="setSliderValue(19, 3)" style="cursor: pointer;">
+                            <div class="slider-label">Nostalgic</div>
+                            <div class="slider-description">Heritage-honoring</div>
+                        </div>
+                    </div>
+                    <div class="slider-track">
+                        <input type="range" min="-3" max="3" value="0" step="1" class="slider-input" id="slider19" oninput="updateSlider(19)">
+                    </div>
+                </div>
+
+                <!-- Slider 20 -->
+                <div class="slider-card">
+                    <div class="slider-header">
+                        <div class="slider-value-indicator" id="value20">Not selected</div>
+                        <div class="slider-left" onclick="setSliderValue(20, -3)" style="cursor: pointer;">
+                            <div class="slider-label">Bold</div>
+                            <div class="slider-description">Loud and attention-grabbing</div>
+                        </div>
+                        <div class="slider-right" onclick="setSliderValue(20, 3)" style="cursor: pointer;">
+                            <div class="slider-label">Subtle</div>
+                            <div class="slider-description">Quiet and understated</div>
+                        </div>
+                    </div>
+                    <div class="slider-track">
+                        <input type="range" min="-3" max="3" value="0" step="1" class="slider-input" id="slider20" oninput="updateSlider(20)">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <div class="progress"><span id="selected-count">0</span> of 20 selected</div>
+        </div>
+
+        <div class="submit-section">
+            <button class="copy-button" onclick="copyResults()" id="copyBtn" disabled>Copy Results</button>
+        </div>
+    </div>
+
+    <script>
+        const sliderData = [
+            { id: 1, left: 'Niche', right: 'Mass Market', value: 0 },
+            { id: 2, left: 'Playful', right: 'Serious', value: 0 },
+            { id: 3, left: 'Mature', right: 'Youthful', value: 0 },
+            { id: 4, left: 'Authority', right: 'Friend', value: 0 },
+            { id: 5, left: 'Luxury', right: 'Accessible', value: 0 },
+            { id: 6, left: 'Polished', right: 'Raw', value: 0 },
+            { id: 7, left: 'Experimental', right: 'Proven', value: 0 },
+            { id: 8, left: 'Urban', right: 'Natural', value: 0 },
+            { id: 9, left: 'Smooth', right: 'Textured', value: 0 },
+            { id: 10, left: 'Fast', right: 'Slow', value: 0 },
+            { id: 11, left: 'Global', right: 'Local', value: 0 },
+            { id: 12, left: 'High-tech', right: 'Human-touch', value: 0 },
+            { id: 13, left: 'Transparent', right: 'Mysterious', value: 0 },
+            { id: 14, left: 'Structured', right: 'Fluid', value: 0 },
+            { id: 15, left: 'Minimal', right: 'Maximal', value: 0 },
+            { id: 16, left: 'Refined', right: 'Rugged', value: 0 },
+            { id: 17, left: 'Aspirational', right: 'Relatable', value: 0 },
+            { id: 18, left: 'Exclusive', right: 'Inclusive', value: 0 },
+            { id: 19, left: 'Futuristic', right: 'Nostalgic', value: 0 },
+            { id: 20, left: 'Bold', right: 'Subtle', value: 0 }
+        ];
+
+        const valueLabels = {
+            '-3': 'Strongly',
+            '-2': 'Moderately',
+            '-1': 'Slightly',
+            '0': 'Not selected',
+            '1': 'Slightly',
+            '2': 'Moderately',
+            '3': 'Strongly'
+        };
+
+        function setSliderValue(id, value) {
+            const slider = document.getElementById(`slider${id}`);
+            slider.value = value;
+            updateSlider(id);
+        }
+
+        function updateSlider(id) {
+            const slider = document.getElementById(`slider${id}`);
+            const value = parseInt(slider.value);
+            const data = sliderData[id - 1];
+            data.value = value;
+            
+            const card = slider.closest('.slider-card');
+            const leftSide = card.querySelector('.slider-left');
+            const rightSide = card.querySelector('.slider-right');
+            const valueDisplay = document.getElementById(`value${id}`);
+            
+            // Remove all opacity classes
+            leftSide.classList.remove('opacity-0', 'opacity-1', 'opacity-2', 'opacity-3');
+            rightSide.classList.remove('opacity-0', 'opacity-1', 'opacity-2', 'opacity-3');
+            
+            // Remove all color classes from slider
+            slider.classList.remove('selected-slight', 'selected-moderate', 'selected-strong');
+            
+            // Remove all color classes from value display
+            valueDisplay.classList.remove('selected', 'selected-moderate', 'selected-slight');
+            
+            if (value === 0) {
+                // Center - not selected (RED)
+                valueDisplay.textContent = 'Not selected';
+                // Red color is default in CSS
+            } else {
+                // Apply opacity based on position
+                const absValue = Math.abs(value);
+                
+                // Apply color classes based on intensity
+                if (absValue === 1) {
+                    slider.classList.add('selected-slight');
+                    valueDisplay.classList.add('selected-slight');
+                } else if (absValue === 2) {
+                    slider.classList.add('selected-moderate');
+                    valueDisplay.classList.add('selected-moderate');
+                } else if (absValue === 3) {
+                    slider.classList.add('selected-strong');
+                    valueDisplay.classList.add('selected');
+                }
+                
+                if (value < 0) {
+                    // Left side selected
+                    rightSide.classList.add(`opacity-${absValue}`);
+                    valueDisplay.textContent = `${valueLabels[value]} ${data.left}`;
+                } else {
+                    // Right side selected
+                    leftSide.classList.add(`opacity-${value}`);
+                    valueDisplay.textContent = `${valueLabels[value]} ${data.right}`;
+                }
+            }
+            
+            updateCount();
+            checkAllCompleted();
+        }
+
+        function updateCount() {
+            const count = sliderData.filter(s => s.value !== 0).length;
+            document.getElementById('selected-count').textContent = count;
+        }
+
+        function checkAllCompleted() {
+            const allCompleted = sliderData.every(s => s.value !== 0);
+            const copyBtn = document.getElementById('copyBtn');
+            
+            if (copyBtn) copyBtn.disabled = !allCompleted;
+        }
+
+        function copyResults() {
+            const allCompleted = sliderData.every(s => s.value !== 0);
+            if (!allCompleted) {
+                alert('Please complete all 20 sliders before copying results.');
+                return;
+            }
+            
+            let resultsText = 'BRAND CHARACTER PROFILE - WILDEMAN LAB\n\n';
+            
+            sliderData.forEach(data => {
+                const value = data.value;
+                let text = '';
+                
+                if (value < 0) {
+                    text = `${valueLabels[value]} ${data.left}`;
+                } else if (value > 0) {
+                    text = `${valueLabels[value]} ${data.right}`;
+                } else {
+                    text = 'Not selected';
+                }
+                
+                resultsText += `${data.left} ↔ ${data.right}: ${text}\n`;
+            });
+            
+            navigator.clipboard.writeText(resultsText).then(() => {
+                const btn = document.getElementById('copyBtn');
+                if (btn) {
+                    btn.textContent = 'Copied!';
+                    btn.classList.add('copied');
+                    setTimeout(() => {
+                        btn.textContent = 'Copy Results';
+                        btn.classList.remove('copied');
+                    }, 2000);
+                }
+            });
+        }
+
+        // Initialize all sliders
+        sliderData.forEach(data => updateSlider(data.id));
+    </script>
+</body>
+</html>
